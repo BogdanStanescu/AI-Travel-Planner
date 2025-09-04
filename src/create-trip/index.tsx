@@ -11,6 +11,15 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+} from "@/components/ui/dialog";
+import { FcGoogle } from "react-icons/fc";
+import { useGoogleLogin } from "@react-oauth/google";
+import axios from "axios";
 
 type GooglePlaceOption = {
   label: string;
@@ -45,8 +54,18 @@ export const CreateTrip = () => {
     travel: "",
     place: null,
   });
-
+  const [showDialog, setShowDialog] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  const login = useGoogleLogin({
+    onSuccess: (tokenResponse) => {
+      getUserProfile(tokenResponse);
+    },
+    onError: (error) => {
+      console.error("Google Auth Error", error);
+      toast.error("Error signing in with Google");
+    },
+  });
 
   const handleInputChange = (name: string, value: string) => {
     setData((prevData) => ({
@@ -55,28 +74,72 @@ export const CreateTrip = () => {
     }));
   };
 
-  const onGenerateTrip = async () => {
+  const isUserLoggedIn = () => {
+    const user = localStorage.getItem("user");
+
+    if (!user) {
+      setShowDialog(true);
+      return false;
+    }
+    return true;
+  };
+
+  const isDataValid = () => {
     if (Object.values(data).some((value) => !value)) {
       toast.error("Please fill in the details");
+      return false;
+    }
+    return true;
+  };
+
+  const onGenerateTrip = async () => {
+    if (!isUserLoggedIn() || !isDataValid()) {
       return;
     }
 
     try {
       setIsLoading(true);
       const response = await generateTravelPlan(data);
-      setIsLoading(false);
       console.info("response", response);
+      toast.success("Trip generated successfully!");
     } catch (error) {
       console.error(error);
-      setIsLoading(false);
       toast.error("Error generating trip");
     } finally {
       setIsLoading(false);
     }
   };
 
+  const getUserProfile = async (token?: { access_token: string }) => {
+    try {
+      if (!token) {
+        console.error("No token provided");
+        return;
+      }
+
+      const response = await axios.get(
+        `https://www.googleapis.com/oauth2/v1/userinfo?access_token=${token.access_token}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token.access_token}`,
+            Accept: "application/json",
+          },
+        }
+      );
+
+      localStorage.setItem("user", JSON.stringify(response.data));
+      toast.success("Signed in with Google");
+      setShowDialog(false);
+
+      await onGenerateTrip();
+    } catch (error) {
+      console.error("Error getting user profile", error);
+      toast.error("Error getting user profile");
+    }
+  };
+
   const isButtonDisabled = Object.values(data).some((value) => !value);
-  const shouldShowTooltip = !isButtonDisabled && !isLoading;
+  const shouldShowTooltip = isButtonDisabled || isLoading;
 
   return (
     <div className="my-10 sm:px-10 md:px-32 lg:px-56 xl:px-10 px-5">
@@ -113,6 +176,7 @@ export const CreateTrip = () => {
             <Input
               placeholder="Enter number of days"
               type="number"
+              min={1}
               onChange={(event) =>
                 handleInputChange("days", event.target.value)
               }
@@ -185,12 +249,6 @@ export const CreateTrip = () => {
                   </div>
                 )}
 
-                {data.budget === option.people && (
-                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                )}
-
                 <div className="text-center mb-4">
                   <div className="text-5xl mb-2 group-hover:scale-110 transition-transform duration-200">
                     {option.icon}
@@ -242,6 +300,29 @@ export const CreateTrip = () => {
           </Tooltip>
         </div>
       </div>
+
+      <Dialog open={showDialog} onOpenChange={() => setShowDialog(false)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogDescription>
+              <img src="/logo.svg" alt="login" />
+              <div className="flex flex-col gap-1.5 mt-7">
+                <h2 className="font-bold text-lg">Sign In With Google</h2>
+                <p>Sign in to the App with Google authentication securely</p>
+              </div>
+
+              <Button
+                variant="outline"
+                className="w-full flex gap-4 items-center mt-5"
+                onClick={() => login()}
+              >
+                <FcGoogle className="h-7 w-7" />
+                Sign In With Google
+              </Button>
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
