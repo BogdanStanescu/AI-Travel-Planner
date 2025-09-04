@@ -20,6 +20,10 @@ import {
 import { FcGoogle } from "react-icons/fc";
 import { useGoogleLogin } from "@react-oauth/google";
 import axios from "axios";
+import { doc, setDoc } from "@firebase/firestore";
+import { db } from "@/service/firebaseConfig";
+import { v4 as uuidv4 } from "uuid";
+import { useNavigate } from "react-router-dom";
 
 type GooglePlaceOption = {
   label: string;
@@ -47,6 +51,7 @@ export type Data = {
 };
 
 export const CreateTrip = () => {
+  const navigate = useNavigate();
   const [data, setData] = useState<Data>({
     location: "",
     days: 0,
@@ -92,6 +97,21 @@ export const CreateTrip = () => {
     return true;
   };
 
+  const saveTripToFirebase = async (tripData: Data) => {
+    const documentId = uuidv4();
+    const storedUser = localStorage.getItem("user");
+    const user = JSON.parse(storedUser || "{}");
+
+    await setDoc(doc(db, "AITrips", documentId), {
+      userSelection: data,
+      tripData,
+      userEmail: user?.email,
+      id: documentId,
+    });
+
+    navigate(`/view-trip/${documentId}`);
+  };
+
   const onGenerateTrip = async () => {
     if (!isUserLoggedIn() || !isDataValid()) {
       return;
@@ -101,6 +121,7 @@ export const CreateTrip = () => {
       setIsLoading(true);
       const response = await generateTravelPlan(data);
       console.info("response", response);
+      await saveTripToFirebase(response);
       toast.success("Trip generated successfully!");
     } catch (error) {
       console.error(error);
