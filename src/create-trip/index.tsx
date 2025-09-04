@@ -1,8 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import GooglePlacesAutocomplete from "react-google-places-autocomplete";
 import { Input } from "../components/ui/input";
 import { budgetOptions, travelOptions } from "@/constants/options";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { generateTravelPlan } from "@/service/AIModal";
+import { Loader2Icon } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 type GooglePlaceOption = {
   label: string;
@@ -21,33 +29,54 @@ type GooglePlaceOption = {
   };
 };
 
-type FormData = {
+export type Data = {
   location: string;
   days: number;
   budget: string;
   travel: string;
+  place: GooglePlaceOption | null;
 };
 
 export const CreateTrip = () => {
-  const [formData, setFormData] = useState<FormData>({
+  const [data, setData] = useState<Data>({
     location: "",
     days: 0,
     budget: "",
     travel: "",
+    place: null,
   });
 
-  const [place, setPlace] = useState<GooglePlaceOption | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleInputChange = (name: string, value: string) => {
-    setFormData({
-      ...formData,
+    setData((prevData) => ({
+      ...prevData,
       [name]: value,
-    });
+    }));
   };
 
-  const onGenerateTrip = () => {
-    console.log("form data", formData);
+  const onGenerateTrip = async () => {
+    if (Object.values(data).some((value) => !value)) {
+      toast.error("Please fill in the details");
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      const response = await generateTravelPlan(data);
+      setIsLoading(false);
+      console.info("response", response);
+    } catch (error) {
+      console.error(error);
+      setIsLoading(false);
+      toast.error("Error generating trip");
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const isButtonDisabled = Object.values(data).some((value) => !value);
+  const shouldShowTooltip = !isButtonDisabled && !isLoading;
 
   return (
     <div className="my-10 sm:px-10 md:px-32 lg:px-56 xl:px-10 px-5">
@@ -66,9 +95,9 @@ export const CreateTrip = () => {
           <GooglePlacesAutocomplete
             apiKey={import.meta.env.VITE_GOOGLE_PLACE_API_KEY}
             selectProps={{
-              value: place,
+              value: data.place,
               onChange: (place: GooglePlaceOption | null) => {
-                setPlace(place);
+                setData({ ...data, place });
                 handleInputChange("location", place?.label || "");
               },
             }}
@@ -101,13 +130,13 @@ export const CreateTrip = () => {
               <div
                 key={option.id}
                 className={`group relative cursor-pointer border-2 rounded-xl p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-xl ${
-                  formData.budget === option.title
+                  data.budget === option.title
                     ? "border-blue-500 bg-blue-50 shadow-lg ring-2 ring-blue-200"
                     : "border-gray-200 hover:border-blue-300 hover:bg-gray-50"
                 }`}
                 onClick={() => handleInputChange("budget", option.title)}
               >
-                {formData.budget === option.title && (
+                {data.budget === option.title && (
                   <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
                     <span className="text-white text-xs">✓</span>
                   </div>
@@ -144,19 +173,19 @@ export const CreateTrip = () => {
               <div
                 key={option.id}
                 className={`group relative cursor-pointer border-2 rounded-xl p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-xl ${
-                  formData.travel === option.people
+                  data.travel === option.people
                     ? "border-blue-500 bg-blue-50 shadow-lg ring-2 ring-blue-200"
                     : "border-gray-200 hover:border-blue-300 hover:bg-gray-50"
                 }`}
                 onClick={() => handleInputChange("travel", option.people)}
               >
-                {formData.travel === option.people && (
+                {data.travel === option.people && (
                   <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
                     <span className="text-white text-xs">✓</span>
                   </div>
                 )}
 
-                {formData.budget === option.people && (
+                {data.budget === option.people && (
                   <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
                     <span className="text-white text-xs">✓</span>
                   </div>
@@ -188,7 +217,29 @@ export const CreateTrip = () => {
         </div>
 
         <div className="flex justify-end">
-          <Button onClick={onGenerateTrip}>Generate Trip</Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onClick={onGenerateTrip}
+                disabled={isButtonDisabled || isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2Icon className="animate-spin" />
+                    <p>Planning your trip...</p>
+                  </>
+                ) : (
+                  <p>Generate Trip</p>
+                )}
+              </Button>
+            </TooltipTrigger>
+
+            {shouldShowTooltip && (
+              <TooltipContent>
+                <p>All fields must be filled before generating trip</p>
+              </TooltipContent>
+            )}
+          </Tooltip>
         </div>
       </div>
     </div>
