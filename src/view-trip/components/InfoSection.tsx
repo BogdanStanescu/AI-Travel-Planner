@@ -1,12 +1,17 @@
+import { usePhotoURL } from "@/hooks/usePhotoURL";
 import type { Trip } from "..";
 import { Button } from "@/components/ui/button";
 import { IoIosSend } from "react-icons/io";
 
 export const InfoSection = ({ trip }: { trip?: Trip }) => {
+  const { photoURL } = usePhotoURL({
+    placeName: trip?.userSelection.place.label,
+  });
+
   return (
     <div>
       <img
-        src="/placeholder.jpg"
+        src={photoURL || "/placeholder.jpg"}
         alt="Info Section"
         className="h-[400px] w-full object-cover rounded-xl"
         style={{ objectPosition: "50% 30%" }}

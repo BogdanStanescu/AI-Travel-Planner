@@ -1,0 +1,28 @@
+import { Link } from "react-router-dom";
+import type { Hotel } from "..";
+import { usePhotoURL } from "@/hooks/usePhotoURL";
+
+export const HotelCardItem = ({ hotel }: { hotel: Hotel }) => {
+  const { photoURL } = usePhotoURL({ placeName: hotel.hotelName });
+
+  return (
+    <Link
+      to={`https://www.google.com/maps/search/?api=1&query=${hotel.hotelName},${hotel.hotelAddress}`}
+      target="_blank"
+    >
+      <div className="hover:scale-105 transition-all duration-300 cursor-pointer">
+        <img
+          src={photoURL || "/placeholder.jpg"}
+          alt={hotel.hotelName}
+          className="rounded-xl"
+        />
+        <div className="flex flex-col gap-2 my-2">
+          <h2 className="font-medium">{hotel.hotelName}</h2>
+          <h2 className="text-xs text-gray-500">📍 {hotel.hotelAddress}</h2>
+          <h2 className="text-sm text-gray-500">💶 {hotel.price}</h2>
+          <h2 className="text-sm text-gray-500">⭐{hotel.rating}</h2>
+        </div>
+      </div>
+    </Link>
+  );
+};

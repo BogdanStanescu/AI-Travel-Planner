@@ -1,16 +1,13 @@
 import { Link } from "react-router-dom";
-import { Button } from "../ui/button";
 
 export const Header = () => {
   return (
-    <div className="flex justify-between items-center shadow-sm px-5 py-3">
+    <div className="w-full shadow-md px-10 py-3">
       <Link to="/">
-        <img src="/logo.svg" alt="AI Travel Planner Logo" className="cursor-pointer" />
+        <h1 className="text-2xl font-bold flex items-center gap-2">
+          📝 AI Travel Planner
+        </h1>
       </Link>
-
-      <div>
-        <Button>Sign in</Button>
-      </div>
     </div>
   );
 };
