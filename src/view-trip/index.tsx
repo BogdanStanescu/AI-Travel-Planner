@@ -72,7 +72,6 @@ type PlaceValue = {
 };
 
 type PlaceSelection = {
-  //used
   label: string;
   value: PlaceValue;
 };
@@ -80,7 +79,6 @@ type PlaceSelection = {
 type UserSelection = {
   days: string;
   travel: string;
-  //used
   place: PlaceSelection;
   budget: string;
   location: string;
@@ -89,7 +87,6 @@ type UserSelection = {
 export type Trip = {
   id: string;
   tripData: TripData;
-  //used
   userSelection: UserSelection;
   userEmail: string;
 };
@@ -107,7 +104,6 @@ export const ViewTrip = () => {
 
       if (docSnap.exists()) {
         setTrip(docSnap.data() as Trip);
-        console.log(docSnap.data());
       } else {
         console.error("No such document!");
         toast.error("No trip found!");

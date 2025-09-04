@@ -1,7 +1,5 @@
 import { usePhotoURL } from "@/hooks/usePhotoURL";
 import type { Trip } from "..";
-import { Button } from "@/components/ui/button";
-import { IoIosSend } from "react-icons/io";
 
 export const InfoSection = ({ trip }: { trip?: Trip }) => {
   const { photoURL } = usePhotoURL({
@@ -37,11 +35,6 @@ export const InfoSection = ({ trip }: { trip?: Trip }) => {
             </h2>
           </div>
         </div>
-
-        <Button className="flex items-center gap-2">
-          <IoIosSend />
-          <span>Send Trip Plan</span>
-        </Button>
       </div>
     </div>
   );

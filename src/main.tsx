@@ -4,13 +4,10 @@ import "./index.css";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./routes";
 import { Toaster } from "sonner";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_AUTH_CLIENT_ID}>
-      <RouterProvider router={router} />
-      <Toaster />
-    </GoogleOAuthProvider>
+    <RouterProvider router={router} />
+    <Toaster />
   </StrictMode>
 );

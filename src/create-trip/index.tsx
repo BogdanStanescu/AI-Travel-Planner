@@ -11,19 +11,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-} from "@/components/ui/dialog";
-import { FcGoogle } from "react-icons/fc";
-import { useGoogleLogin } from "@react-oauth/google";
-import axios from "axios";
 import { doc, setDoc } from "@firebase/firestore";
 import { db } from "@/service/firebaseConfig";
 import { v4 as uuidv4 } from "uuid";
 import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 
 type GooglePlaceOption = {
   label: string;
@@ -59,34 +51,13 @@ export const CreateTrip = () => {
     travel: "",
     place: null,
   });
-  const [showDialog, setShowDialog] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  const login = useGoogleLogin({
-    onSuccess: (tokenResponse) => {
-      getUserProfile(tokenResponse);
-    },
-    onError: (error) => {
-      console.error("Google Auth Error", error);
-      toast.error("Error signing in with Google");
-    },
-  });
 
   const handleInputChange = (name: string, value: string) => {
     setData((prevData) => ({
       ...prevData,
       [name]: value,
     }));
-  };
-
-  const isUserLoggedIn = () => {
-    const user = localStorage.getItem("user");
-
-    if (!user) {
-      setShowDialog(true);
-      return false;
-    }
-    return true;
   };
 
   const isDataValid = () => {
@@ -105,7 +76,7 @@ export const CreateTrip = () => {
     await setDoc(doc(db, "AITrips", documentId), {
       userSelection: data,
       tripData,
-      userEmail: user?.email,
+      userEmail: user?.email || "",
       id: documentId,
     });
 
@@ -113,14 +84,13 @@ export const CreateTrip = () => {
   };
 
   const onGenerateTrip = async () => {
-    if (!isUserLoggedIn() || !isDataValid()) {
+    if (!isDataValid()) {
       return;
     }
 
     try {
       setIsLoading(true);
       const response = await generateTravelPlan(data);
-      console.info("response", response);
       await saveTripToFirebase(response);
       toast.success("Trip generated successfully!");
     } catch (error) {
@@ -131,36 +101,8 @@ export const CreateTrip = () => {
     }
   };
 
-  const getUserProfile = async (token?: { access_token: string }) => {
-    try {
-      if (!token) {
-        console.error("No token provided");
-        return;
-      }
-
-      const response = await axios.get(
-        `https://www.googleapis.com/oauth2/v1/userinfo?access_token=${token.access_token}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token.access_token}`,
-            Accept: "application/json",
-          },
-        }
-      );
-
-      localStorage.setItem("user", JSON.stringify(response.data));
-      toast.success("Signed in with Google");
-      setShowDialog(false);
-
-      await onGenerateTrip();
-    } catch (error) {
-      console.error("Error getting user profile", error);
-      toast.error("Error getting user profile");
-    }
-  };
-
   const isButtonDisabled = Object.values(data).some((value) => !value);
-  const shouldShowTooltip = isButtonDisabled || isLoading;
+  const shouldShowTooltip = isLoading || isButtonDisabled;
 
   return (
     <div className="my-10 sm:px-10 md:px-32 lg:px-56 xl:px-10 px-5">
@@ -214,11 +156,15 @@ export const CreateTrip = () => {
             {budgetOptions.map((option) => (
               <div
                 key={option.id}
-                className={`group relative cursor-pointer border-2 rounded-xl p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-xl ${
-                  data.budget === option.title
-                    ? "border-blue-500 bg-blue-50 shadow-lg ring-2 ring-blue-200"
-                    : "border-gray-200 hover:border-blue-300 hover:bg-gray-50"
-                }`}
+                className={cn(
+                  "group relative cursor-pointer border-2 rounded-xl p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-xl",
+                  {
+                    "border-blue-500 bg-blue-50 shadow-lg ring-2 ring-blue-200":
+                      data.budget === option.title,
+                    "border-gray-200 hover:border-blue-300 hover:bg-gray-50":
+                      data.budget !== option.title,
+                  }
+                )}
                 onClick={() => handleInputChange("budget", option.title)}
               >
                 {data.budget === option.title && (
@@ -257,11 +203,15 @@ export const CreateTrip = () => {
             {travelOptions.map((option) => (
               <div
                 key={option.id}
-                className={`group relative cursor-pointer border-2 rounded-xl p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-xl ${
-                  data.travel === option.people
-                    ? "border-blue-500 bg-blue-50 shadow-lg ring-2 ring-blue-200"
-                    : "border-gray-200 hover:border-blue-300 hover:bg-gray-50"
-                }`}
+                className={cn(
+                  `group relative cursor-pointer border-2 rounded-xl p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-xl`,
+                  {
+                    "border-blue-500 bg-blue-50 shadow-lg ring-2 ring-blue-200":
+                      data.travel === option.people,
+                    "border-gray-200 hover:border-blue-300 hover:bg-gray-50":
+                      data.travel !== option.people,
+                  }
+                )}
                 onClick={() => handleInputChange("travel", option.people)}
               >
                 {data.travel === option.people && (
@@ -321,29 +271,6 @@ export const CreateTrip = () => {
           </Tooltip>
         </div>
       </div>
-
-      <Dialog open={showDialog} onOpenChange={() => setShowDialog(false)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogDescription>
-              <img src="/logo.svg" alt="login" />
-              <div className="flex flex-col gap-1.5 mt-7">
-                <h2 className="font-bold text-lg">Sign In With Google</h2>
-                <p>Sign in to the App with Google authentication securely</p>
-              </div>
-
-              <Button
-                variant="outline"
-                className="w-full flex gap-4 items-center mt-5"
-                onClick={() => login()}
-              >
-                <FcGoogle className="h-7 w-7" />
-                Sign In With Google
-              </Button>
-            </DialogDescription>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
