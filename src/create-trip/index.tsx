@@ -1,3 +1,196 @@
+import { useEffect, useState } from "react";
+import GooglePlacesAutocomplete from "react-google-places-autocomplete";
+import { Input } from "../components/ui/input";
+import { budgetOptions, travelOptions } from "@/constants/options";
+import { Button } from "@/components/ui/button";
+
+type GooglePlaceOption = {
+  label: string;
+  value: {
+    place_id: string;
+    description: string;
+    structured_formatting?: {
+      main_text: string;
+      secondary_text: string;
+    };
+    types?: string[];
+    terms?: Array<{
+      offset: number;
+      value: string;
+    }>;
+  };
+};
+
+type FormData = {
+  location: string;
+  days: number;
+  budget: string;
+  travel: string;
+};
+
 export const CreateTrip = () => {
-  return <div>Create Trip</div>;
+  const [formData, setFormData] = useState<FormData>({
+    location: "",
+    days: 0,
+    budget: "",
+    travel: "",
+  });
+
+  const [place, setPlace] = useState<GooglePlaceOption | null>(null);
+
+  const handleInputChange = (name: string, value: string) => {
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const onGenerateTrip = () => {
+    console.log("form data", formData);
+  };
+
+  return (
+    <div className="my-10 sm:px-10 md:px-32 lg:px-56 xl:px-10 px-5">
+      <h2 className="font-bold text-3xl">Tell us your travel preferences 🚂</h2>
+      <p className="mt-3 text-gray-500 text-xl">
+        Just provide some basic information, and our trip planner will generate
+        a customized itinerary based on your preferences.
+      </p>
+
+      <div className="mt-10 flex flex-col gap-10">
+        <div>
+          <h2 className="text-xl my-3 font-medium">
+            What is your destination of choice?
+          </h2>
+
+          <GooglePlacesAutocomplete
+            apiKey={import.meta.env.VITE_GOOGLE_PLACE_API_KEY}
+            selectProps={{
+              value: place,
+              onChange: (place: GooglePlaceOption | null) => {
+                setPlace(place);
+                handleInputChange("location", place?.label || "");
+              },
+            }}
+          />
+        </div>
+
+        <div className="flex gap-10">
+          <div className="w-full">
+            <h2 className="text-xl my-3 font-medium">
+              How many days are you planning your trip for?
+            </h2>
+
+            <Input
+              placeholder="Enter number of days"
+              type="number"
+              onChange={(event) =>
+                handleInputChange("days", event.target.value)
+              }
+            />
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-xl my-3 font-medium">
+            What is your budget for this trip?
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+            {budgetOptions.map((option) => (
+              <div
+                key={option.id}
+                className={`group relative cursor-pointer border-2 rounded-xl p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-xl ${
+                  formData.budget === option.title
+                    ? "border-blue-500 bg-blue-50 shadow-lg ring-2 ring-blue-200"
+                    : "border-gray-200 hover:border-blue-300 hover:bg-gray-50"
+                }`}
+                onClick={() => handleInputChange("budget", option.title)}
+              >
+                {formData.budget === option.title && (
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+                    <span className="text-white text-xs">✓</span>
+                  </div>
+                )}
+
+                <div className="text-center mb-4">
+                  <div className="text-5xl mb-2 group-hover:scale-110 transition-transform duration-200">
+                    {option.icon}
+                  </div>
+                  <div className="w-full h-1 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </div>
+
+                <div className="text-center space-y-2">
+                  <h3 className="font-bold text-lg text-gray-800 group-hover:text-blue-600 transition-colors">
+                    {option.title}
+                  </h3>
+
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    {option.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-xl my-3 font-medium">
+            Who do you plan on traveling with on your next adventure?
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+            {travelOptions.map((option) => (
+              <div
+                key={option.id}
+                className={`group relative cursor-pointer border-2 rounded-xl p-6 transition-all duration-300 transform hover:scale-105 hover:shadow-xl ${
+                  formData.travel === option.people
+                    ? "border-blue-500 bg-blue-50 shadow-lg ring-2 ring-blue-200"
+                    : "border-gray-200 hover:border-blue-300 hover:bg-gray-50"
+                }`}
+                onClick={() => handleInputChange("travel", option.people)}
+              >
+                {formData.travel === option.people && (
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+                    <span className="text-white text-xs">✓</span>
+                  </div>
+                )}
+
+                {formData.budget === option.people && (
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+                    <span className="text-white text-xs">✓</span>
+                  </div>
+                )}
+
+                <div className="text-center mb-4">
+                  <div className="text-5xl mb-2 group-hover:scale-110 transition-transform duration-200">
+                    {option.icon}
+                  </div>
+                  <div className="w-full h-1 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </div>
+
+                <div className="text-center space-y-2">
+                  <h3 className="font-bold text-lg text-gray-800 group-hover:text-blue-600 transition-colors">
+                    {option.title}
+                  </h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    {option.description}
+                  </p>
+
+                  <div className="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-xs font-medium text-gray-700 mt-3">
+                    <span className="mr-1">👥</span>
+                    {option.people}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <Button onClick={onGenerateTrip}>Generate Trip</Button>
+        </div>
+      </div>
+    </div>
+  );
 };

@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
+import { Hero } from "./components/custom/Hero";
 
 export const App = () => {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center">
-      <Button>Click me</Button>
-    </div>
+    <>
+      <Hero />
+    </>
   );
 };
