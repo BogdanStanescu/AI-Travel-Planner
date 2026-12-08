@@ -59,12 +59,12 @@ describe("generateTravelPlan", () => {
     );
   });
 
-  it("asks gemini-2.0-flash-lite for JSON shaped as hotels plus a day-by-day itinerary", async () => {
+  it("asks gemini-3.1-flash-lite for JSON shaped as hotels plus a day-by-day itinerary", async () => {
     await generateTravelPlan(selection);
 
     expect(generateContent.mock.lastCall).toMatchObject([
       {
-        model: "gemini-2.0-flash-lite",
+        model: "gemini-3.1-flash-lite",
         config: {
           responseMimeType: "application/json",
           responseSchema: {
