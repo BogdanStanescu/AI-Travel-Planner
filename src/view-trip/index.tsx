@@ -45,35 +45,10 @@ type TripData = {
   hotels: Hotel[];
 };
 
-type MatchedSubstring = {
-  offset: number;
-  length: number;
-};
-
-type StructuredFormatting = {
-  main_text: string;
-  secondary_text: string;
-  main_text_matched_substrings: MatchedSubstring[];
-};
-
-type Term = {
-  value: string;
-  offset: number;
-};
-
-type PlaceValue = {
-  place_id: string;
-  reference: string;
-  description: string;
-  types: string[];
-  terms: Term[];
-  matched_substrings: MatchedSubstring[];
-  structured_formatting: StructuredFormatting;
-};
-
+// Only the label is read: older trips stored a Google Places selection as the value.
 type PlaceSelection = {
   label: string;
-  value: PlaceValue;
+  value: string;
 };
 
 type UserSelection = {

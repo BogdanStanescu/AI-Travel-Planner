@@ -1,7 +1,10 @@
 import { useState } from "react";
-import GooglePlacesAutocomplete from "react-google-places-autocomplete";
 import { Input } from "../components/ui/input";
-import { budgetOptions, travelOptions } from "@/constants/options";
+import {
+  budgetOptions,
+  maximumTripDays,
+  travelOptions,
+} from "@/constants/options";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { generateTravelPlan } from "@/service/AIModal";
@@ -16,30 +19,15 @@ import { db } from "@/service/firebaseConfig";
 import { v4 as uuidv4 } from "uuid";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-
-type GooglePlaceOption = {
-  label: string;
-  value: {
-    place_id: string;
-    description: string;
-    structured_formatting?: {
-      main_text: string;
-      secondary_text: string;
-    };
-    types?: string[];
-    terms?: Array<{
-      offset: number;
-      value: string;
-    }>;
-  };
-};
+import { DestinationSearch } from "./DestinationSearch";
+import type { Destination } from "@/service/destinations";
 
 export type Data = {
   location: string;
   days: number;
   budget: string;
   travel: string;
-  place: GooglePlaceOption | null;
+  place: Destination | null;
 };
 
 export const CreateTrip = () => {
@@ -63,6 +51,10 @@ export const CreateTrip = () => {
   const isDataValid = () => {
     if (Object.values(data).some((value) => !value)) {
       toast.error("Please fill in the details");
+      return false;
+    }
+    if (data.days > maximumTripDays) {
+      toast.error(`Trips can be up to ${maximumTripDays} days long`);
       return false;
     }
     return true;
@@ -118,14 +110,11 @@ export const CreateTrip = () => {
             What is your destination of choice?
           </h2>
 
-          <GooglePlacesAutocomplete
-            apiKey={import.meta.env.VITE_GOOGLE_PLACE_API_KEY}
-            selectProps={{
-              value: data.place,
-              onChange: (place: GooglePlaceOption | null) => {
-                setData({ ...data, place });
-                handleInputChange("location", place?.label || "");
-              },
+          <DestinationSearch
+            value={data.place}
+            onChange={(place) => {
+              setData({ ...data, place });
+              handleInputChange("location", place?.label || "");
             }}
           />
         </div>
@@ -140,6 +129,7 @@ export const CreateTrip = () => {
               placeholder="Enter number of days"
               type="number"
               min={1}
+              max={maximumTripDays}
               onChange={(event) =>
                 handleInputChange("days", event.target.value)
               }
@@ -163,7 +153,7 @@ export const CreateTrip = () => {
                       data.budget === option.title,
                     "border-gray-200 hover:border-blue-300 hover:bg-gray-50":
                       data.budget !== option.title,
-                  }
+                  },
                 )}
                 onClick={() => handleInputChange("budget", option.title)}
               >
@@ -210,7 +200,7 @@ export const CreateTrip = () => {
                       data.travel === option.people,
                     "border-gray-200 hover:border-blue-300 hover:bg-gray-50":
                       data.travel !== option.people,
-                  }
+                  },
                 )}
                 onClick={() => handleInputChange("travel", option.people)}
               >

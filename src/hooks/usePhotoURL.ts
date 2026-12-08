@@ -1,32 +1,46 @@
-import { getPlaceDetails, PHOTO_REF_URL } from "@/service/GlobalAPI";
+import { getPlacePhoto, type GeoCoordinates } from "@/service/placePhoto";
 import { useEffect, useState } from "react";
 
-export const usePhotoURL = ({ placeName }: { placeName?: string }) => {
-  const [photoURL, setPhotoURL] = useState<string | null>(null);
+export const usePhotoURL = ({
+  placeName,
+  coordinates,
+}: {
+  placeName?: string;
+  coordinates?: GeoCoordinates;
+}) => {
+  // undefined while the lookup runs, null once it found nothing.
+  const [photoURL, setPhotoURL] = useState<string | null>();
+  const latitude = coordinates?.latitude;
+  const longitude = coordinates?.longitude;
 
   useEffect(() => {
-    const getPlacePhoto = async () => {
-      if (!placeName) {
-        return;
-      }
+    if (!placeName) {
+      return;
+    }
 
-      const data = {
-        textQuery: placeName,
-        languageCode: "en",
-      };
+    let isCurrent = true;
+    setPhotoURL(undefined);
+    const near =
+      latitude === undefined || longitude === undefined
+        ? undefined
+        : { latitude, longitude };
 
-      const response = await getPlaceDetails(data);
+    getPlacePhoto(placeName, near)
+      .then((url) => {
+        if (isCurrent) {
+          setPhotoURL(url);
+        }
+      })
+      .catch(() => {
+        if (isCurrent) {
+          setPhotoURL(null);
+        }
+      });
 
-      const photoURL = PHOTO_REF_URL.replace(
-        "{NAME}",
-        response.places[0].photos[3].name
-      );
-
-      setPhotoURL(photoURL);
+    return () => {
+      isCurrent = false;
     };
-
-    getPlacePhoto();
-  }, [placeName]);
+  }, [placeName, latitude, longitude]);
 
   return { photoURL };
 };

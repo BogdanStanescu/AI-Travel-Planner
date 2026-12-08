@@ -10,22 +10,7 @@ export const storedTrip: Trip = {
     travel: "2 People",
     place: {
       label: "Lisbon, Portugal",
-      value: {
-        place_id: "lisbon-place-id",
-        reference: "lisbon-place-id",
-        description: "Lisbon, Portugal",
-        types: ["locality", "political"],
-        terms: [
-          { value: "Lisbon", offset: 0 },
-          { value: "Portugal", offset: 8 },
-        ],
-        matched_substrings: [{ offset: 0, length: 6 }],
-        structured_formatting: {
-          main_text: "Lisbon",
-          secondary_text: "Portugal",
-          main_text_matched_substrings: [{ offset: 0, length: 6 }],
-        },
-      },
+      value: "2267057",
     },
   },
   tripData: {

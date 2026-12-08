@@ -2,86 +2,93 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { usePhotoURL } from "@/hooks/usePhotoURL";
 
-const getPlaceDetails = vi.hoisted(() => vi.fn());
+const getPlacePhoto = vi.hoisted(() => vi.fn());
 
-vi.mock("@/service/GlobalAPI", () => ({
-  PHOTO_REF_URL: "https://photos.test/{NAME}/media",
-  getPlaceDetails,
-}));
+vi.mock("@/service/placePhoto", () => ({ getPlacePhoto }));
 
-const placeWithPhotos = (placeId: string) => ({
-  places: [
-    {
-      photos: [1, 2, 3, 4, 5].map((position) => ({
-        name: `places/${placeId}/photos/${position}`,
-      })),
-    },
-  ],
-});
+const castle = { latitude: 38.7139, longitude: -9.1335 };
 
 describe("usePhotoURL", () => {
   beforeEach(() => {
-    getPlaceDetails.mockReset();
+    getPlacePhoto.mockReset();
+    getPlacePhoto.mockImplementation(
+      async (placeName: string) => `https://images.test/${placeName}.jpg`,
+    );
   });
 
   it("returns no URL and skips the lookup when there is no place name", () => {
     const { result } = renderHook(() => usePhotoURL({}));
 
-    expect(result.current.photoURL).toBeNull();
-    expect(getPlaceDetails).not.toHaveBeenCalled();
+    expect(result.current.photoURL).toBeUndefined();
+    expect(getPlacePhoto).not.toHaveBeenCalled();
   });
 
-  it("searches Places for the place name in English", async () => {
-    getPlaceDetails.mockResolvedValue(placeWithPhotos("lisbon"));
-
-    renderHook(() => usePhotoURL({ placeName: "Lisbon, Portugal" }));
-
-    await waitFor(() =>
-      expect(getPlaceDetails).toHaveBeenCalledExactlyOnceWith({
-        textQuery: "Lisbon, Portugal",
-        languageCode: "en",
-      })
-    );
-  });
-
-  it("builds the URL from the fourth photo of the first result", async () => {
-    getPlaceDetails.mockResolvedValue(placeWithPhotos("lisbon"));
-
+  it("looks the photo up by name alone for the destination", async () => {
     const { result } = renderHook(() =>
-      usePhotoURL({ placeName: "Lisbon, Portugal" })
+      usePhotoURL({ placeName: "Lisbon, Portugal" }),
     );
 
     await waitFor(() =>
       expect(result.current.photoURL).toBe(
-        "https://photos.test/places/lisbon/photos/4/media"
-      )
+        "https://images.test/Lisbon, Portugal.jpg",
+      ),
     );
+    expect(getPlacePhoto).toHaveBeenCalledExactlyOnceWith(
+      "Lisbon, Portugal",
+      undefined,
+    );
+  });
+
+  it("passes the coordinates so only a nearby article's photo is used", async () => {
+    renderHook(() =>
+      usePhotoURL({ placeName: "Castelo de Sao Jorge", coordinates: castle }),
+    );
+
+    await waitFor(() =>
+      expect(getPlacePhoto).toHaveBeenCalledExactlyOnceWith(
+        "Castelo de Sao Jorge",
+        castle,
+      ),
+    );
+  });
+
+  it("is undefined while the lookup runs", () => {
+    getPlacePhoto.mockReturnValue(new Promise(() => {}));
+
+    const { result } = renderHook(() => usePhotoURL({ placeName: "Lisbon" }));
+
+    expect(result.current.photoURL).toBeUndefined();
+  });
+
+  it("is null when the lookup finds nothing or fails", async () => {
+    getPlacePhoto.mockResolvedValueOnce(null);
+    const { result } = renderHook(() => usePhotoURL({ placeName: "Nowhere" }));
+
+    await waitFor(() => expect(result.current.photoURL).toBeNull());
+
+    getPlacePhoto.mockRejectedValueOnce(new Error("offline"));
+    const { result: failed } = renderHook(() =>
+      usePhotoURL({ placeName: "Offline" }),
+    );
+
+    await waitFor(() => expect(failed.current.photoURL).toBeNull());
   });
 
   it("looks the photo up again when the place name changes", async () => {
-    getPlaceDetails.mockImplementation(
-      async ({ textQuery }: { textQuery: string }) =>
-        placeWithPhotos(textQuery.toLowerCase())
-    );
-
     const { result, rerender } = renderHook(
       ({ placeName }) => usePhotoURL({ placeName }),
-      { initialProps: { placeName: "Lisbon" } }
+      { initialProps: { placeName: "Lisbon" } },
     );
 
     await waitFor(() =>
-      expect(result.current.photoURL).toBe(
-        "https://photos.test/places/lisbon/photos/4/media"
-      )
+      expect(result.current.photoURL).toBe("https://images.test/Lisbon.jpg"),
     );
 
     rerender({ placeName: "Porto" });
 
     await waitFor(() =>
-      expect(result.current.photoURL).toBe(
-        "https://photos.test/places/porto/photos/4/media"
-      )
+      expect(result.current.photoURL).toBe("https://images.test/Porto.jpg"),
     );
-    expect(getPlaceDetails).toHaveBeenCalledTimes(2);
+    expect(getPlacePhoto).toHaveBeenCalledTimes(2);
   });
 });

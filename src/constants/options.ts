@@ -49,3 +49,6 @@ export const budgetOptions = [
     icon: "💰",
   },
 ];
+
+// The serverless function enforces the same limit as MAXIMUM_DAYS in api/generate-trip.ts.
+export const maximumTripDays = 10;

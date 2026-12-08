@@ -3,16 +3,21 @@ import type { Place } from "..";
 import { FaMapLocationDot } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import { usePhotoURL } from "@/hooks/usePhotoURL";
+import { PlaceImage } from "./PlaceImage";
 
 export const PlaceCardItem = ({ place }: { place: Place }) => {
-  const { photoURL } = usePhotoURL({ placeName: place.placeName });
+  const { photoURL } = usePhotoURL({
+    placeName: place.placeName,
+    coordinates: place.geoCoordinates,
+  });
 
   return (
     <div className="flex border rounded-xl gap-5 mt-2 p-3">
-      <img
-        src={photoURL || "/placeholder.jpg"}
+      <PlaceImage
+        photoURL={photoURL}
+        coordinates={place.geoCoordinates}
         alt={place.placeName}
-        className="w-[130px] h-[130px] rounded-xl"
+        className="h-[130px] w-[130px] shrink-0 rounded-xl"
       />
       <div>
         <h2 className="font-bold text-lg">{place.placeName}</h2>

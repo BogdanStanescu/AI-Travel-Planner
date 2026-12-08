@@ -5,9 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { budgetOptions, travelOptions } from "@/constants/options";
 import { CreateTrip, type Data } from "@/create-trip";
 
-type AutocompleteProps = {
-  apiKey: string;
-  selectProps: { onChange: (place: Data["place"]) => void };
+type DestinationSearchProps = {
+  onChange: (place: Data["place"]) => void;
 };
 
 type Database = { name: string };
@@ -20,29 +19,22 @@ const { database, doc, generateTravelPlan, lisbon, setDoc, toast } = vi.hoisted(
       (
         _database: Database,
         collection: string,
-        documentId: string
-      ): DocumentReference => ({ path: `${collection}/${documentId}` })
+        documentId: string,
+      ): DocumentReference => ({ path: `${collection}/${documentId}` }),
     ),
     generateTravelPlan: vi.fn(),
-    lisbon: {
-      label: "Lisbon, Portugal",
-      value: { place_id: "lisbon-place-id", description: "Lisbon, Portugal" },
-    },
+    lisbon: { label: "Lisbon, Portugal", value: "2267057" },
     setDoc:
       vi.fn<
         (reference: DocumentReference, trip: { id: string }) => Promise<void>
       >(),
     toast: { success: vi.fn(), error: vi.fn() },
-  })
+  }),
 );
 
-vi.mock("react-google-places-autocomplete", () => ({
-  default: ({ apiKey, selectProps }: AutocompleteProps) => (
-    <button
-      type="button"
-      data-api-key={apiKey}
-      onClick={() => selectProps.onChange(lisbon)}
-    >
+vi.mock("@/create-trip/DestinationSearch", () => ({
+  DestinationSearch: ({ onChange }: DestinationSearchProps) => (
+    <button type="button" onClick={() => onChange(lisbon)}>
       Choose Lisbon
     </button>
   ),
@@ -71,7 +63,7 @@ const renderCreateTrip = () => {
       { path: "/create-trip", element: <CreateTrip /> },
       { path: "/view-trip/:id", element: <p>Trip page</p> },
     ],
-    { initialEntries: ["/create-trip"] }
+    { initialEntries: ["/create-trip"] },
   );
 
   render(<RouterProvider router={router} />);
@@ -94,14 +86,28 @@ describe("CreateTrip", () => {
     generateTravelPlan.mockReset();
     generateTravelPlan.mockResolvedValue(plan);
     setDoc.mockReset();
+    toast.error.mockReset();
+    toast.success.mockReset();
   });
 
-  it("gives the destination autocomplete the Places key from the environment", () => {
-    renderCreateTrip();
+  it("limits the day count to 10", async () => {
+    const { user } = renderCreateTrip();
 
-    expect(
-      screen.getByRole("button", { name: "Choose Lisbon" })
-    ).toHaveAttribute("data-api-key", "test-places-key");
+    expect(screen.getByPlaceholderText("Enter number of days")).toHaveAttribute(
+      "max",
+      "10",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Choose Lisbon" }));
+    await user.type(screen.getByPlaceholderText("Enter number of days"), "11");
+    await user.click(screen.getByRole("heading", { name: "Moderate" }));
+    await user.click(screen.getByRole("heading", { name: "Couple" }));
+    await user.click(generateButton());
+
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+      "Trips can be up to 10 days long",
+    );
+    expect(generateTravelPlan).not.toHaveBeenCalled();
   });
 
   it("renders every budget option from the constants", () => {
@@ -109,7 +115,7 @@ describe("CreateTrip", () => {
 
     budgetOptions.forEach((option) => {
       expect(
-        screen.getByRole("heading", { name: option.title })
+        screen.getByRole("heading", { name: option.title }),
       ).toBeInTheDocument();
       expect(screen.getByText(option.description)).toBeInTheDocument();
     });
@@ -120,7 +126,7 @@ describe("CreateTrip", () => {
 
     travelOptions.forEach((option) => {
       expect(
-        screen.getByRole("heading", { name: option.title })
+        screen.getByRole("heading", { name: option.title }),
       ).toBeInTheDocument();
       expect(screen.getByText(option.description)).toBeInTheDocument();
       expect(screen.getByText(option.people)).toBeInTheDocument();
@@ -163,7 +169,7 @@ describe("CreateTrip", () => {
     await user.click(generateButton());
 
     expect(
-      screen.getByRole("button", { name: "Planning your trip..." })
+      screen.getByRole("button", { name: "Planning your trip..." }),
     ).toBeDisabled();
     expect(setDoc).not.toHaveBeenCalled();
   });
@@ -181,7 +187,7 @@ describe("CreateTrip", () => {
     expect(doc).toHaveBeenCalledExactlyOnceWith(
       database,
       "AITrips",
-      storedTrip.id
+      storedTrip.id,
     );
     expect(documentReference).toEqual({ path: `AITrips/${storedTrip.id}` });
     expect(storedTrip).toEqual({
@@ -192,10 +198,12 @@ describe("CreateTrip", () => {
     });
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/view-trip/${storedTrip.id}`)
+      expect(router.state.location.pathname).toBe(
+        `/view-trip/${storedTrip.id}`,
+      ),
     );
     expect(toast.success).toHaveBeenCalledExactlyOnceWith(
-      "Trip generated successfully!"
+      "Trip generated successfully!",
     );
     expect(toast.error).not.toHaveBeenCalled();
   });
@@ -210,8 +218,8 @@ describe("CreateTrip", () => {
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(
-        "Error generating trip"
-      )
+        "Error generating trip",
+      ),
     );
     expect(setDoc).not.toHaveBeenCalled();
     expect(toast.success).not.toHaveBeenCalled();
@@ -229,8 +237,8 @@ describe("CreateTrip", () => {
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(
-        "Error generating trip"
-      )
+        "Error generating trip",
+      ),
     );
     expect(toast.success).not.toHaveBeenCalled();
     expect(router.state.location.pathname).toBe("/create-trip");
