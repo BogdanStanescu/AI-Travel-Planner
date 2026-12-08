@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { mapEmbedURL } from "@/lib/mapEmbedURL";
+import { mapTilesAround, tilePosition } from "@/lib/mapTiles";
 import { PlaceImage } from "@/view-trip/components/PlaceImage";
 
 const hotel = { latitude: 38.7146, longitude: -9.1415 };
@@ -38,8 +38,8 @@ describe("PlaceImage", () => {
     );
   });
 
-  it("shows a map pinned on the coordinates when no photo was found", () => {
-    render(
+  it("shows the OpenStreetMap tiles around the coordinates when no photo was found", () => {
+    const { container } = render(
       <PlaceImage
         photoURL={null}
         coordinates={hotel}
@@ -48,10 +48,15 @@ describe("PlaceImage", () => {
       />
     );
 
-    expect(screen.getByTitle("Map of Hotel Avenida Palace")).toHaveAttribute(
-      "src",
-      mapEmbedURL(hotel)
-    );
+    expect(
+      screen.getByRole("img", { name: "Map of Hotel Avenida Palace" })
+    ).toBeInTheDocument();
+    expect(
+      [...container.querySelectorAll("img")].map((image) =>
+        image.getAttribute("src")
+      )
+    ).toEqual(mapTilesAround(hotel).map(({ url }) => url));
+    expect(screen.getByText("© OpenStreetMap")).toBeInTheDocument();
   });
 
   it("falls back to the placeholder when there is no photo and no coordinates", () => {
@@ -64,17 +69,30 @@ describe("PlaceImage", () => {
   });
 });
 
-describe("mapEmbedURL", () => {
-  it("frames about 400 metres around the pin on the OpenStreetMap embed", () => {
-    const url = new URL(mapEmbedURL(hotel));
+describe("tilePosition", () => {
+  it("puts Avenida Palace in zoom 16 tile 31103, 25113", () => {
+    const { x, y } = tilePosition(hotel);
 
-    expect(url.origin + url.pathname).toBe(
-      "https://www.openstreetmap.org/export/embed.html"
+    expect(Math.floor(x)).toBe(31103);
+    expect(Math.floor(y)).toBe(25113);
+  });
+});
+
+describe("mapTilesAround", () => {
+  it("returns the 3 by 3 tiles around the point, offset so the point is at 0, 0", () => {
+    const tiles = mapTilesAround(hotel);
+    const { x, y } = tilePosition(hotel);
+    const centre = tiles[4];
+
+    expect(tiles).toHaveLength(9);
+    expect(centre.url).toBe(
+      `https://tile.openstreetmap.org/16/${Math.floor(x)}/${Math.floor(y)}.png`
     );
-    expect(Object.fromEntries(url.searchParams)).toEqual({
-      bbox: "-9.1455,38.7106,-9.1375,38.7186",
-      layer: "mapnik",
-      marker: "38.7146,-9.1415",
-    });
+    expect(centre.left).toBeLessThanOrEqual(0);
+    expect(centre.left).toBeGreaterThan(-256);
+    expect(tiles[0].left).toBe(centre.left - 256);
+    expect(tiles[0].top).toBe(centre.top - 256);
+    expect(tiles[8].left).toBe(centre.left + 256);
+    expect(tiles[8].top).toBe(centre.top + 256);
   });
 });

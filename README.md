@@ -58,7 +58,7 @@ flowchart TD
     Firestore[("Firestore<br/>AITrips collection")]
     Trip["Trip page"]
     Wikipedia["Wikipedia API<br/>free, no key"]
-    Map["OpenStreetMap embed<br/>free, no key"]
+    Map["OpenStreetMap tiles<br/>free, no key"]
 
     Form -->|"destination suggestions"| Geocoding
     Form -->|"destination, days, budget, travellers"| Function
@@ -74,7 +74,7 @@ flowchart TD
 
 - **Generation.** [`api/generate-trip.ts`](api/generate-trip.ts) runs on Vercel. It validates the request (a destination of up to 120 characters, 1 to 10 days, a budget and a group size), interpolates them into one prompt and asks `gemini-3.1-flash-lite` for JSON that follows a response schema: a `hotels` array and an `itinerary` array of days, each day holding a `places` array. The browser side, [`AIModal.ts`](src/service/AIModal.ts), only posts the four answers to it.
 - **Storage.** [`CreateTrip`](src/create-trip/index.tsx) writes `{ id, userSelection, tripData, userEmail }` to the `AITrips` collection. [`ViewTrip`](src/view-trip/index.tsx) reads it back with the `id` route parameter.
-- **Photos.** [`usePhotoURL`](src/hooks/usePhotoURL.ts) asks [`getPlacePhoto`](src/service/placePhoto.ts) for the lead image of the best of the top three Wikipedia articles. For hotels and places it passes Gemini's coordinates and only accepts an article located within 2 km of them, so a small hotel never borrows the photo of a namesake abroad. When nothing matches, [`PlaceImage`](src/view-trip/components/PlaceImage.tsx) shows an OpenStreetMap map pinned on the coordinates instead.
+- **Photos.** [`usePhotoURL`](src/hooks/usePhotoURL.ts) asks [`getPlacePhoto`](src/service/placePhoto.ts) for the lead image of the best of the top three Wikipedia articles. For hotels and places it passes Gemini's coordinates and only accepts an article located within 2 km of them, so a small hotel never borrows the photo of a namesake abroad. When nothing matches, [`PlaceImage`](src/view-trip/components/PlaceImage.tsx) shows the OpenStreetMap tiles around the coordinates with a red pin instead ([`mapTiles.ts`](src/lib/mapTiles.ts) works out which tiles and where).
 
 ### Stack
 
@@ -85,7 +85,7 @@ flowchart TD
 | Routing | React Router 7 with `createBrowserRouter` | [`src/routes.tsx`](src/routes.tsx) |
 | Generation | Gemini through `@google/genai`, in a Vercel serverless function | [`api/generate-trip.ts`](api/generate-trip.ts) |
 | Destination field | `react-select` over the Open-Meteo geocoding API | [`src/create-trip/DestinationSearch.tsx`](src/create-trip/DestinationSearch.tsx), [`src/service/destinations.ts`](src/service/destinations.ts) |
-| Photos and maps | Wikipedia API, OpenStreetMap embed | [`src/service/placePhoto.ts`](src/service/placePhoto.ts), [`src/view-trip/components/PlaceImage.tsx`](src/view-trip/components/PlaceImage.tsx) |
+| Photos and maps | Wikipedia API, OpenStreetMap tiles | [`src/service/placePhoto.ts`](src/service/placePhoto.ts), [`src/view-trip/components/PlaceImage.tsx`](src/view-trip/components/PlaceImage.tsx) |
 | Storage | Firebase Firestore web SDK 12 | [`src/service/firebaseConfig.ts`](src/service/firebaseConfig.ts) |
 | Tests | Vitest 5, Testing Library, jsdom | [`tests`](tests), [`vitest.config.ts`](vitest.config.ts) |
 | Lint and CI | ESLint 9 with typescript-eslint, GitHub Actions | [`eslint.config.js`](eslint.config.js), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
@@ -140,7 +140,7 @@ Every service the app uses has a free option, and the deployment uses only those
 | Gemini API | Generating the trip | `GEMINI_API_KEY`, server-side only | Free tier: a key from a Google AI Studio project with no billing account cannot be charged. Requests past the free daily limit fail with a rate-limit error instead. |
 | Open-Meteo geocoding | Destination search | None | Free for non-commercial use |
 | Wikipedia API | Photos | None | Free |
-| OpenStreetMap embed | Maps for hotels and places without a photo | None | Free |
+| OpenStreetMap tiles | Maps for hotels and places without a photo | None | Free for light use, with the credit shown on each map |
 | Firestore | Saving trips | `VITE_FIREBASE_API_KEY` | Free on the Spark plan, which has no billing account |
 | Vercel | Hosting and the serverless function | None | Free on the Hobby plan |
 
@@ -199,7 +199,7 @@ Import the repository in Vercel and keep the detected Vite settings. Add `GEMINI
 npm test
 ```
 
-70 tests in 10 files, run by Vitest with Testing Library. They live in [`tests/`](tests) and follow the layout of `src` and `api`.
+71 tests in 10 files, run by Vitest with Testing Library. They live in [`tests/`](tests) and follow the layout of `src` and `api`.
 
 No test touches the network or needs a key. The Gemini SDK, `fetch`, the Firestore functions and the destination field are replaced with mocks.
 
@@ -210,7 +210,7 @@ No test touches the network or needs a key. The Gemini SDK, `fetch`, the Firesto
 | [`tests/service/destinations.test.ts`](tests/service/destinations.test.ts) | The Open-Meteo request; "City, Country" labels, with the region added when two results would read the same; empty and failed searches |
 | [`tests/service/placePhoto.test.ts`](tests/service/placePhoto.test.ts) | The Wikipedia query; the best ranked article with an image wins; the 2 km check against the coordinates; empty and failed searches; the distance formula |
 | [`tests/hooks/usePhotoURL.test.ts`](tests/hooks/usePhotoURL.test.ts) | No lookup without a place name; coordinates passed through; undefined while searching, null when nothing is found or the lookup fails; a new lookup when the name changes |
-| [`tests/view-trip/PlaceImage.test.tsx`](tests/view-trip/PlaceImage.test.tsx) | Photo, placeholder while searching, pinned map when nothing matched; the OpenStreetMap embed URL |
+| [`tests/view-trip/PlaceImage.test.tsx`](tests/view-trip/PlaceImage.test.tsx) | Photo, placeholder while searching, the map tiles when nothing matched; the tile maths that centres the pin |
 | [`tests/create-trip/DestinationSearch.test.tsx`](tests/create-trip/DestinationSearch.test.tsx) | Searching as you type and handing back the chosen place; the empty-result message |
 | [`tests/create-trip/CreateTrip.test.tsx`](tests/create-trip/CreateTrip.test.tsx) | Every budget and traveller option is rendered; the button stays disabled until all four answers are given; the 10-day limit; the selection passed to generation; the loading state; the Firestore document shape and the redirect to the same ID; the error toast when generation or the save fails |
 | [`tests/view-trip/ViewTrip.test.tsx`](tests/view-trip/ViewTrip.test.tsx) | The document read by the ID in the URL; the header; hotel cards and their Maps links; the itinerary by day; Navigate links; one photo lookup per card with its coordinates; the placeholder while a lookup is pending and the photo once it resolves; the toast for a missing trip |
