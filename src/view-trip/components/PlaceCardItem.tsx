@@ -11,6 +11,8 @@ import {
 import { Link } from "react-router-dom";
 import { usePhotoURL } from "@/hooks/usePhotoURL";
 import { cn } from "@/lib/utils";
+import { googleMapsSearchURL } from "@/lib/googleMaps";
+import { toParagraphs } from "@/lib/toParagraphs";
 import { PlaceImage } from "./PlaceImage";
 
 const Detail = ({
@@ -33,7 +35,13 @@ const Detail = ({
   </span>
 );
 
-export const PlaceCardItem = ({ place }: { place: Place }) => {
+export const PlaceCardItem = ({
+  place,
+  destination,
+}: {
+  place: Place;
+  destination?: string;
+}) => {
   const { photoURL } = usePhotoURL({
     placeName: place.placeName,
     coordinates: place.geoCoordinates,
@@ -49,7 +57,11 @@ export const PlaceCardItem = ({ place }: { place: Place }) => {
       />
       <div className="flex min-w-0 flex-col">
         <h2 className="font-bold text-lg">{place.placeName}</h2>
-        <p className="text-sm text-gray-500">{place.placeDetails}</p>
+        <div className="mt-1 space-y-2 text-sm leading-relaxed text-gray-600">
+          {toParagraphs(place.placeDetails).map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
           {place.bestTimeToVisit && (
@@ -71,7 +83,9 @@ export const PlaceCardItem = ({ place }: { place: Place }) => {
         </div>
 
         <Link
-          to={`https://www.google.com/maps/search/?api=1&query=${place.placeName},${place.placeDetails}`}
+          to={googleMapsSearchURL(
+            [place.placeName, destination].filter(Boolean).join(", ")
+          )}
           target="_blank"
           className="mt-3 w-fit"
         >

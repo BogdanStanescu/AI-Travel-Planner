@@ -38,8 +38,8 @@ Every service it calls is free to use: the Gemini key lives only in a serverless
 7. **Save and redirect.** The four answers and the generated plan are written to Firestore as one document under a new UUID, and the app navigates to `/view-trip/<id>`.
 8. **Read the trip.** The trip page loads that document and shows three sections:
    - **Header:** a Wikipedia photo of the destination, its name, and the days, budget and group size that were chosen.
-   - **Hotels:** a card per hotel with a photo (or a map pinned on the hotel when Wikipedia has no photo of it), name, address, price and rating. Each card opens a Google Maps search for that hotel.
-   - **Places to Visit:** a timeline for each day, headed by the day's title. Each stop has a photo or a map, a description, badges for the best time to visit, travel time, ticket price and rating, and a Navigate button that opens Google Maps.
+   - **Hotels:** four hotels, a card each with a photo (or a map pinned on the hotel when Wikipedia has no photo of it), name, address, price and rating. Each card opens a Google Maps search for that hotel.
+   - **Places to Visit:** a timeline for each day, headed by the day's title. Each stop has a photo or a map, a description in two or three short paragraphs, badges for the best time to visit, travel time, ticket price and rating, and a Navigate button that opens Google Maps.
 
 If generation or the save fails, a toast reads "Error generating trip" and the form keeps its answers. If the URL holds an ID with no document behind it, a toast reads "No trip found!".
 
@@ -199,7 +199,7 @@ Import the repository in Vercel and keep the detected Vite settings. Add `GEMINI
 npm test
 ```
 
-71 tests in 10 files, run by Vitest with Testing Library. They live in [`tests/`](tests) and follow the layout of `src` and `api`.
+75 tests in 11 files, run by Vitest with Testing Library. They live in [`tests/`](tests) and follow the layout of `src` and `api`.
 
 No test touches the network or needs a key. The Gemini SDK, `fetch`, the Firestore functions and the destination field are replaced with mocks.
 
@@ -230,6 +230,5 @@ Known limitations, most important first:
 - **No accounts.** Trips have no owner and there is no way to list them. The `userEmail` field is always empty.
 - **Thin form validation.** The form still enables Generate for `0` or a negative number of days; the function rejects them.
 - **Trip page states.** There is no loading indicator, and a missing trip shows a toast and empty sections.
-- **Unescaped Maps links.** Hotel and place names go into the Google Maps URL without `encodeURIComponent`.
 - **Unused code.** [`src/components/custom/Hero.tsx`](src/components/custom/Hero.tsx) is a landing section that no route renders, [`src/view-trip/[tripId]/index.tsx`](src/view-trip/%5BtripId%5D/index.tsx) is a stub, and [`src/components/ui/sonner.tsx`](src/components/ui/sonner.tsx) is not imported.
 - **Bundle size.** The production build is a single JavaScript file of about 1.1 MB (about 300 kB gzipped) with no code splitting.

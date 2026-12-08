@@ -25,7 +25,7 @@ const photoURL = (placeName: string) =>
   `https://upload.wikimedia.test/${placeName}.jpg`;
 
 const mapsURL = (query: string) =>
-  `https://www.google.com/maps/search/?api=1&query=${query}`;
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
 const renderViewTrip = () => {
   const router = createMemoryRouter(
@@ -84,7 +84,7 @@ describe("ViewTrip", () => {
 
       expect(card).toHaveAttribute(
         "href",
-        mapsURL(`${hotel.hotelName},${hotel.hotelAddress}`),
+        mapsURL(`${hotel.hotelName}, ${hotel.hotelAddress}`),
       );
       expect(card).toHaveAttribute("target", "_blank");
       expect(
@@ -151,7 +151,7 @@ describe("ViewTrip", () => {
     places.forEach((place, index) => {
       expect(navigateLinks[index]).toHaveAttribute(
         "href",
-        mapsURL(`${place.placeName},${place.placeDetails}`),
+        mapsURL(`${place.placeName}, ${storedTrip.userSelection.location}`),
       );
     });
   });

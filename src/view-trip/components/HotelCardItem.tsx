@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { Hotel } from "..";
 import { usePhotoURL } from "@/hooks/usePhotoURL";
 import { PlaceImage } from "./PlaceImage";
+import { googleMapsSearchURL } from "@/lib/googleMaps";
 
 export const HotelCardItem = ({ hotel }: { hotel: Hotel }) => {
   const { photoURL } = usePhotoURL({
@@ -11,7 +12,7 @@ export const HotelCardItem = ({ hotel }: { hotel: Hotel }) => {
 
   return (
     <Link
-      to={`https://www.google.com/maps/search/?api=1&query=${hotel.hotelName},${hotel.hotelAddress}`}
+      to={googleMapsSearchURL(`${hotel.hotelName}, ${hotel.hotelAddress}`)}
       target="_blank"
     >
       <div className="hover:scale-105 transition-all duration-300 cursor-pointer">

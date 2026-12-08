@@ -13,6 +13,7 @@ export type TripRequest = {
 
 // Keep in sync with maximumTripDays in src/constants/options.ts.
 export const MAXIMUM_DAYS = 10;
+export const HOTEL_COUNT = 4;
 const MAXIMUM_LOCATION_LENGTH = 120;
 const MAXIMUM_OPTION_LENGTH = 40;
 
@@ -55,7 +56,7 @@ export async function generateTravelPlan(
 ) {
   const ai = new GoogleGenAI({ apiKey });
 
-  const prompt = `Generate Travel Plan for Location: ${location}, for ${days} Days for ${travel} with a ${budget} budget, give me hotels options list with HotelName, Hotel address, Price, hotel image url, geo coordinates, rating, descriptions and suggest itinerary with placeName, Place Details, Place Image Url, Geo Coordinates, ticket Pricing, rating, Time travel each of the location for ${days} days with each day plan with best time to visit in JSON format.`;
+  const prompt = `Generate Travel Plan for Location: ${location}, for ${days} Days for ${travel} with a ${budget} budget, give me a list of ${HOTEL_COUNT} hotel options with HotelName, Hotel address, Price, hotel image url, geo coordinates, rating, descriptions and suggest itinerary with placeName, Place Details, Place Image Url, Geo Coordinates, ticket Pricing, rating, Time travel each of the location for ${days} days with each day plan with best time to visit in JSON format. Write each Place Details as two or three short paragraphs separated by a blank line: what the place is, what to see or do there, and a practical tip for visiting.`;
 
   const response = await ai.models.generateContent({
     model: "gemini-3.1-flash-lite",
@@ -64,13 +65,15 @@ export async function generateTravelPlan(
       temperature: 1,
       topP: 0.95,
       topK: 64,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 16384,
       responseMimeType: "application/json",
       responseSchema: {
         type: Type.OBJECT,
         properties: {
           hotels: {
             type: Type.ARRAY,
+            minItems: `${HOTEL_COUNT}`,
+            maxItems: `${HOTEL_COUNT}`,
             items: {
               type: Type.OBJECT,
               properties: {
@@ -112,7 +115,11 @@ export async function generateTravelPlan(
                     type: Type.OBJECT,
                     properties: {
                       placeName: { type: Type.STRING },
-                      placeDetails: { type: Type.STRING },
+                      placeDetails: {
+                        type: Type.STRING,
+                        description:
+                          "Two or three short paragraphs separated by a blank line",
+                      },
                       placeImageUrl: { type: Type.STRING },
                       geoCoordinates: {
                         type: Type.OBJECT,

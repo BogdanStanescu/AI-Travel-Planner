@@ -31,7 +31,10 @@ export const PlacesToVisit = ({ trip }: { trip?: Trip }) => (
                 aria-hidden
                 className="absolute -left-[31px] top-7 h-3 w-3 rounded-full bg-orange-500 ring-4 ring-orange-100"
               />
-              <PlaceCardItem place={place} />
+              <PlaceCardItem
+                place={place}
+                destination={trip.userSelection.location}
+              />
             </li>
           ))}
         </ol>

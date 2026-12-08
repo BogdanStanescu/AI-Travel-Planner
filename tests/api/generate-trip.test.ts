@@ -57,9 +57,25 @@ describe("generateTravelPlan", () => {
     expect(generateContent).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         contents:
-          "Generate Travel Plan for Location: Lisbon, Portugal, for 3 Days for 2 People with a Moderate budget, give me hotels options list with HotelName, Hotel address, Price, hotel image url, geo coordinates, rating, descriptions and suggest itinerary with placeName, Place Details, Place Image Url, Geo Coordinates, ticket Pricing, rating, Time travel each of the location for 3 days with each day plan with best time to visit in JSON format.",
+          "Generate Travel Plan for Location: Lisbon, Portugal, for 3 Days for 2 People with a Moderate budget, give me a list of 4 hotel options with HotelName, Hotel address, Price, hotel image url, geo coordinates, rating, descriptions and suggest itinerary with placeName, Place Details, Place Image Url, Geo Coordinates, ticket Pricing, rating, Time travel each of the location for 3 days with each day plan with best time to visit in JSON format. Write each Place Details as two or three short paragraphs separated by a blank line: what the place is, what to see or do there, and a practical tip for visiting.",
       }),
     );
+  });
+
+  it("asks for exactly 4 hotels and place details in paragraphs, with room for long trips", async () => {
+    await generateTravelPlan(selection, "test-gemini-key");
+
+    const [{ config }] = generateContent.mock.lastCall ?? [];
+    const { hotels, itinerary } = config.responseSchema.properties;
+
+    expect(hotels).toMatchObject({ minItems: "4", maxItems: "4" });
+    expect(
+      itinerary.items.properties.places.items.properties.placeDetails
+    ).toEqual({
+      type: Type.STRING,
+      description: "Two or three short paragraphs separated by a blank line",
+    });
+    expect(config.maxOutputTokens).toBe(16384);
   });
 
   it("asks gemini-3.1-flash-lite for JSON shaped as hotels plus a day-by-day itinerary", async () => {
