@@ -99,14 +99,18 @@ describe("ViewTrip", () => {
     });
   });
 
-  it("lists the itinerary day by day with each place and its best time to visit", async () => {
+  it("lists the itinerary day by day with each place, its best time, travel time, ticket price and rating", async () => {
     renderViewTrip();
 
     await screen.findByRole("heading", { name: "Lisbon, Portugal" });
 
     storedTrip.tripData.itinerary.forEach((itineraryDay) => {
       expect(
-        screen.getByRole("heading", { name: `Day ${itineraryDay.day}` }),
+        screen.getByRole("heading", {
+          name: new RegExp(
+            `^Day ${itineraryDay.day}\\s*· ${itineraryDay.dayTitle}$`,
+          ),
+        }),
       ).toBeInTheDocument();
 
       itineraryDay.places.forEach((place) => {
@@ -117,11 +121,17 @@ describe("ViewTrip", () => {
         expect(
           screen.getByText(place.travelTime, { exact: false }),
         ).toBeInTheDocument();
+        const card = screen
+          .getByRole("heading", { name: place.placeName })
+          .closest("li");
+
+        expect(card).not.toBeNull();
+        const details = within(card ?? document.body);
         expect(
-          screen.getByRole("heading", {
-            name: `Best time to visit: ${place.bestTimeToVisit}`,
-          }),
+          details.getByText(`Best time: ${place.bestTimeToVisit}`),
         ).toBeInTheDocument();
+        expect(details.getByText(place.ticketPricing)).toBeInTheDocument();
+        expect(details.getByText(`${place.rating}`)).toBeInTheDocument();
       });
     });
   });

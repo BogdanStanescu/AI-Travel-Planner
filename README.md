@@ -39,7 +39,7 @@ Every service it calls is free to use: the Gemini key lives only in a serverless
 8. **Read the trip.** The trip page loads that document and shows three sections:
    - **Header:** a Wikipedia photo of the destination, its name, and the days, budget and group size that were chosen.
    - **Hotels:** a card per hotel with a photo (or a map pinned on the hotel when Wikipedia has no photo of it), name, address, price and rating. Each card opens a Google Maps search for that hotel.
-   - **Places to Visit:** the itinerary grouped by day. Each place has a photo or a map, a description, the travel time, the best time to visit and a Navigate button that opens Google Maps.
+   - **Places to Visit:** a timeline for each day, headed by the day's title. Each stop has a photo or a map, a description, badges for the best time to visit, travel time, ticket price and rating, and a Navigate button that opens Google Maps.
 
 If generation or the save fails, a toast reads "Error generating trip" and the form keeps its answers. If the URL holds an ID with no document behind it, a toast reads "No trip found!".
 
