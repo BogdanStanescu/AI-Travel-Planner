@@ -1,9 +1,17 @@
 export const Footer = () => {
   return (
     <div className="my-7">
-      <h2 className="text-center text-gray-500">
-        AI Travel Planner - {new Date().getFullYear()}
-      </h2>
+      <p className="text-center text-sm text-gray-500">
+        Crafted with ❤️ by{" "}
+        <a
+          href="https://www.linkedin.com/in/bogdanstanescu/"
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-gray-700 underline"
+        >
+          Bogdan Stanescu
+        </a>
+      </p>
     </div>
   );
 };

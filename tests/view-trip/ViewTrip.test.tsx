@@ -225,7 +225,10 @@ describe("ViewTrip", () => {
     expect(
       screen.getByRole("heading", { name: "Places to Visit" })
     ).toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    const mapLinks = screen
+      .queryAllByRole("link")
+      .filter((link) => link.getAttribute("href")?.includes("google.com/maps"));
+    expect(mapLinks).toHaveLength(0);
     expect(post).not.toHaveBeenCalled();
   });
 });
