@@ -11,5 +11,5 @@ createRoot(document.getElementById("root")!).render(
     <RouterProvider router={router} />
     <Toaster />
     <Analytics />
-  </StrictMode>
+  </StrictMode>,
 );

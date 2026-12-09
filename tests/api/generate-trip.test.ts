@@ -70,7 +70,7 @@ describe("generateTravelPlan", () => {
 
     expect(hotels).toMatchObject({ minItems: "4", maxItems: "4" });
     expect(
-      itinerary.items.properties.places.items.properties.placeDetails
+      itinerary.items.properties.places.items.properties.placeDetails,
     ).toEqual({
       type: Type.STRING,
       description: "Two or three short paragraphs separated by a blank line",

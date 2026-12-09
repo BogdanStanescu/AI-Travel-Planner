@@ -5,8 +5,8 @@ describe("toParagraphs", () => {
   it("splits Gemini's text on blank lines and trims each paragraph", () => {
     expect(
       toParagraphs(
-        "The covered market of Funchal.\n\n  Fruit stalls fill the ground floor. \n\nGo before 10 am."
-      )
+        "The covered market of Funchal.\n\n  Fruit stalls fill the ground floor. \n\nGo before 10 am.",
+      ),
     ).toEqual([
       "The covered market of Funchal.",
       "Fruit stalls fill the ground floor.",

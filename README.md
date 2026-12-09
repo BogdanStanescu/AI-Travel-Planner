@@ -84,17 +84,17 @@ flowchart TD
 
 ### Stack
 
-| Layer | What is used | Where |
-| --- | --- | --- |
-| Build | Vite 7, TypeScript 5.8 | [`vite.config.ts`](vite.config.ts) |
-| UI | React 19, Tailwind CSS 4, shadcn/ui components on Radix primitives, sonner toasts | [`src/components`](src/components) |
-| Routing | React Router 7 with `createBrowserRouter` | [`src/routes.tsx`](src/routes.tsx) |
-| Generation | Gemini through `@google/genai`, in a Vercel serverless function | [`api/generate-trip.ts`](api/generate-trip.ts) |
-| Destination field | `react-select` over the Open-Meteo geocoding API | [`src/create-trip/DestinationSearch.tsx`](src/create-trip/DestinationSearch.tsx), [`src/service/destinations.ts`](src/service/destinations.ts) |
-| Photos and maps | Wikipedia API, OpenStreetMap tiles | [`src/service/placePhoto.ts`](src/service/placePhoto.ts), [`src/view-trip/components/PlaceImage.tsx`](src/view-trip/components/PlaceImage.tsx) |
-| Storage | Firebase Firestore web SDK 12 | [`src/service/firebaseConfig.ts`](src/service/firebaseConfig.ts) |
-| Tests | Vitest 5, Testing Library, jsdom | [`tests`](tests), [`vitest.config.ts`](vitest.config.ts) |
-| Lint and CI | ESLint 9 with typescript-eslint, GitHub Actions | [`eslint.config.js`](eslint.config.js), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| Layer             | What is used                                                                      | Where                                                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build             | Vite 7, TypeScript 5.8                                                            | [`vite.config.ts`](vite.config.ts)                                                                                                             |
+| UI                | React 19, Tailwind CSS 4, shadcn/ui components on Radix primitives, sonner toasts | [`src/components`](src/components)                                                                                                             |
+| Routing           | React Router 7 with `createBrowserRouter`                                         | [`src/routes.tsx`](src/routes.tsx)                                                                                                             |
+| Generation        | Gemini through `@google/genai`, in a Vercel serverless function                   | [`api/generate-trip.ts`](api/generate-trip.ts)                                                                                                 |
+| Destination field | `react-select` over the Open-Meteo geocoding API                                  | [`src/create-trip/DestinationSearch.tsx`](src/create-trip/DestinationSearch.tsx), [`src/service/destinations.ts`](src/service/destinations.ts) |
+| Photos and maps   | Wikipedia API, OpenStreetMap tiles                                                | [`src/service/placePhoto.ts`](src/service/placePhoto.ts), [`src/view-trip/components/PlaceImage.tsx`](src/view-trip/components/PlaceImage.tsx) |
+| Storage           | Firebase Firestore web SDK 12                                                     | [`src/service/firebaseConfig.ts`](src/service/firebaseConfig.ts)                                                                               |
+| Tests             | Vitest 5, Testing Library, jsdom                                                  | [`tests`](tests), [`vitest.config.ts`](vitest.config.ts)                                                                                       |
+| Lint and CI       | ESLint 9 with typescript-eslint, GitHub Actions                                   | [`eslint.config.js`](eslint.config.js), [`.github/workflows/ci.yml`](.github/workflows/ci.yml)                                                 |
 
 ### Project structure
 
@@ -146,14 +146,14 @@ The cost: `0` or a negative number of days still enables the button, and the fun
 
 The deployment uses only free options:
 
-| Service | Used for | Key | Cost |
-| --- | --- | --- | --- |
-| Gemini API | Generating the trip | `GEMINI_API_KEY`, server-side only | Free tier. A key from a project with no billing account cannot be charged, and requests past the daily limit fail with a rate-limit error. |
-| Open-Meteo geocoding | Destination search | None | Free for non-commercial use |
-| Wikipedia API | Photos | None | Free |
-| OpenStreetMap tiles | Maps for hotels and places without a photo | None | Free for light use, with the credit shown on each map |
-| Firestore | Saving trips | `VITE_FIREBASE_API_KEY` | Free on the Spark plan, which has no billing account |
-| Vercel | Hosting and the serverless function | None | Free on the Hobby plan |
+| Service              | Used for                                   | Key                                | Cost                                                                                                                                       |
+| -------------------- | ------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gemini API           | Generating the trip                        | `GEMINI_API_KEY`, server-side only | Free tier. A key from a project with no billing account cannot be charged, and requests past the daily limit fail with a rate-limit error. |
+| Open-Meteo geocoding | Destination search                         | None                               | Free for non-commercial use                                                                                                                |
+| Wikipedia API        | Photos                                     | None                               | Free                                                                                                                                       |
+| OpenStreetMap tiles  | Maps for hotels and places without a photo | None                               | Free for light use, with the credit shown on each map                                                                                      |
+| Firestore            | Saving trips                               | `VITE_FIREBASE_API_KEY`            | Free on the Spark plan, which has no billing account                                                                                       |
+| Vercel               | Hosting and the serverless function        | None                               | Free on the Hobby plan                                                                                                                     |
 
 Two settings outside this repository keep it free: the Gemini key's Google Cloud project has no billing account, and the Firebase project stays on the Spark plan.
 
@@ -168,10 +168,10 @@ The Firebase key is the only one in the bundle. Firebase documents its web API k
 
 ### Keys
 
-| Variable | Where to get it | Notes |
-| --- | --- | --- |
-| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/app/apikey) | Create it in a project without billing to stay on the free tier. Read only by the serverless function. |
-| `VITE_FIREBASE_API_KEY` | [Firebase console](https://console.firebase.google.com/), Project settings, web app config | Needs a Firestore database |
+| Variable                | Where to get it                                                                            | Notes                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `GEMINI_API_KEY`        | [Google AI Studio](https://aistudio.google.com/app/apikey)                                 | Create it in a project without billing to stay on the free tier. Read only by the serverless function. |
+| `VITE_FIREBASE_API_KEY` | [Firebase console](https://console.firebase.google.com/), Project settings, web app config | Needs a Firestore database                                                                             |
 
 ### Commands
 
@@ -210,18 +210,18 @@ npm test
 
 75 tests in 10 files, run by Vitest with Testing Library. They live in [`tests/`](tests) and follow the layout of `src` and `api`. No test touches the network or needs a key: the Gemini SDK, `fetch`, the Firestore functions and the destination field are mocked.
 
-| Suite | What it checks |
-| --- | --- |
-| [`tests/api/generate-trip.test.ts`](tests/api/generate-trip.test.ts) | The exact prompt, model, JSON MIME type and schema field order sent to Gemini. The parsed result. Request validation (destination length, 1 to 10 whole days, budget, travellers). The 200, 400, 500 and 502 answers, with the key read from the server environment. |
-| [`tests/service/AIModal.test.ts`](tests/service/AIModal.test.ts) | Only the four answers are posted, the plan comes back, a failed response throws |
-| [`tests/service/destinations.test.ts`](tests/service/destinations.test.ts) | The Open-Meteo request, "City, Country" labels with the region added to tell duplicates apart, empty and failed searches |
-| [`tests/service/placePhoto.test.ts`](tests/service/placePhoto.test.ts) | The Wikipedia query, the best ranked article with an image, the 2 km check, empty and failed searches, the distance formula |
-| [`tests/hooks/usePhotoURL.test.ts`](tests/hooks/usePhotoURL.test.ts) | No lookup without a name. Coordinates passed through. Undefined while searching, null when nothing is found or the lookup fails. A new lookup when the name changes. |
-| [`tests/view-trip/PlaceImage.test.tsx`](tests/view-trip/PlaceImage.test.tsx) | Photo, placeholder while searching, map tiles when nothing matched, and the tile maths that centres the pin |
-| [`tests/lib/toParagraphs.test.ts`](tests/lib/toParagraphs.test.ts) | Place details split into trimmed paragraphs on blank lines, older one-line descriptions kept whole |
-| [`tests/create-trip/DestinationSearch.test.tsx`](tests/create-trip/DestinationSearch.test.tsx) | Searching as you type, handing back the chosen place, the empty-result message |
-| [`tests/create-trip/CreateTrip.test.tsx`](tests/create-trip/CreateTrip.test.tsx) | All budget and traveller options. The button disabled until all four answers are in. The 10-day limit. The selection sent to generation. The loading state. The Firestore document shape, the redirect to the same ID and the error toast. |
-| [`tests/view-trip/ViewTrip.test.tsx`](tests/view-trip/ViewTrip.test.tsx) | The read by URL ID. The header. Hotel cards with Maps links. The itinerary by day with Navigate links. One photo lookup per card with its coordinates, placeholder then photo. The missing-trip toast. |
+| Suite                                                                                          | What it checks                                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`tests/api/generate-trip.test.ts`](tests/api/generate-trip.test.ts)                           | The exact prompt, model, JSON MIME type and schema field order sent to Gemini. The parsed result. Request validation (destination length, 1 to 10 whole days, budget, travellers). The 200, 400, 500 and 502 answers, with the key read from the server environment. |
+| [`tests/service/AIModal.test.ts`](tests/service/AIModal.test.ts)                               | Only the four answers are posted, the plan comes back, a failed response throws                                                                                                                                                                                      |
+| [`tests/service/destinations.test.ts`](tests/service/destinations.test.ts)                     | The Open-Meteo request, "City, Country" labels with the region added to tell duplicates apart, empty and failed searches                                                                                                                                             |
+| [`tests/service/placePhoto.test.ts`](tests/service/placePhoto.test.ts)                         | The Wikipedia query, the best ranked article with an image, the 2 km check, empty and failed searches, the distance formula                                                                                                                                          |
+| [`tests/hooks/usePhotoURL.test.ts`](tests/hooks/usePhotoURL.test.ts)                           | No lookup without a name. Coordinates passed through. Undefined while searching, null when nothing is found or the lookup fails. A new lookup when the name changes.                                                                                                 |
+| [`tests/view-trip/PlaceImage.test.tsx`](tests/view-trip/PlaceImage.test.tsx)                   | Photo, placeholder while searching, map tiles when nothing matched, and the tile maths that centres the pin                                                                                                                                                          |
+| [`tests/lib/toParagraphs.test.ts`](tests/lib/toParagraphs.test.ts)                             | Place details split into trimmed paragraphs on blank lines, older one-line descriptions kept whole                                                                                                                                                                   |
+| [`tests/create-trip/DestinationSearch.test.tsx`](tests/create-trip/DestinationSearch.test.tsx) | Searching as you type, handing back the chosen place, the empty-result message                                                                                                                                                                                       |
+| [`tests/create-trip/CreateTrip.test.tsx`](tests/create-trip/CreateTrip.test.tsx)               | All budget and traveller options. The button disabled until all four answers are in. The 10-day limit. The selection sent to generation. The loading state. The Firestore document shape, the redirect to the same ID and the error toast.                           |
+| [`tests/view-trip/ViewTrip.test.tsx`](tests/view-trip/ViewTrip.test.tsx)                       | The read by URL ID. The header. Hotel cards with Maps links. The itinerary by day with Navigate links. One photo lookup per card with its coordinates, placeholder then photo. The missing-trip toast.                                                               |
 
 Not covered: the real Gemini, Wikipedia, Open-Meteo and Firestore services (there are no integration or end-to-end tests) and the shadcn/ui primitives.
 

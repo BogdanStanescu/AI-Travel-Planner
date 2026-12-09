@@ -27,7 +27,7 @@ const Detail = ({
   <span
     className={cn(
       "inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700",
-      className
+      className,
     )}
   >
     {icon}
@@ -84,7 +84,7 @@ export const PlaceCardItem = ({
 
         <Link
           to={googleMapsSearchURL(
-            [place.placeName, destination].filter(Boolean).join(", ")
+            [place.placeName, destination].filter(Boolean).join(", "),
           )}
           target="_blank"
           className="mt-3 w-fit"

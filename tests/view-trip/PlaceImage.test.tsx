@@ -13,12 +13,12 @@ describe("PlaceImage", () => {
         coordinates={hotel}
         alt="Hotel Avenida Palace"
         className="h-[180px]"
-      />
+      />,
     );
 
     expect(screen.getByAltText("Hotel Avenida Palace")).toHaveAttribute(
       "src",
-      "https://upload.wikimedia.test/hotel.jpg"
+      "https://upload.wikimedia.test/hotel.jpg",
     );
   });
 
@@ -29,12 +29,12 @@ describe("PlaceImage", () => {
         coordinates={hotel}
         alt="Hotel Avenida Palace"
         className="h-[180px]"
-      />
+      />,
     );
 
     expect(screen.getByAltText("Hotel Avenida Palace")).toHaveAttribute(
       "src",
-      "/placeholder.jpg"
+      "/placeholder.jpg",
     );
   });
 
@@ -45,26 +45,28 @@ describe("PlaceImage", () => {
         coordinates={hotel}
         alt="Hotel Avenida Palace"
         className="h-[180px]"
-      />
+      />,
     );
 
     expect(
-      screen.getByRole("img", { name: "Map of Hotel Avenida Palace" })
+      screen.getByRole("img", { name: "Map of Hotel Avenida Palace" }),
     ).toBeInTheDocument();
     expect(
       [...container.querySelectorAll("img")].map((image) =>
-        image.getAttribute("src")
-      )
+        image.getAttribute("src"),
+      ),
     ).toEqual(mapTilesAround(hotel).map(({ url }) => url));
     expect(screen.getByText("© OpenStreetMap")).toBeInTheDocument();
   });
 
   it("falls back to the placeholder when there is no photo and no coordinates", () => {
-    render(<PlaceImage photoURL={null} alt="Somewhere" className="h-[180px]" />);
+    render(
+      <PlaceImage photoURL={null} alt="Somewhere" className="h-[180px]" />,
+    );
 
     expect(screen.getByAltText("Somewhere")).toHaveAttribute(
       "src",
-      "/placeholder.jpg"
+      "/placeholder.jpg",
     );
   });
 });
@@ -86,7 +88,7 @@ describe("mapTilesAround", () => {
 
     expect(tiles).toHaveLength(9);
     expect(centre.url).toBe(
-      `https://tile.openstreetmap.org/16/${Math.floor(x)}/${Math.floor(y)}.png`
+      `https://tile.openstreetmap.org/16/${Math.floor(x)}/${Math.floor(y)}.png`,
     );
     expect(centre.left).toBeLessThanOrEqual(0);
     expect(centre.left).toBeGreaterThan(-256);

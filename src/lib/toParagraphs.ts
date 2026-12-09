@@ -4,4 +4,3 @@ export const toParagraphs = (text: string) =>
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-

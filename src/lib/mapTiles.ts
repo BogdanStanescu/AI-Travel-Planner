@@ -7,7 +7,7 @@ const ZOOM = 16;
 // Web Mercator position of the coordinates, measured in tiles.
 export const tilePosition = (
   { latitude, longitude }: GeoCoordinates,
-  zoom = ZOOM
+  zoom = ZOOM,
 ) => {
   const tileCount = 2 ** zoom;
   const latitudeInRadians = (latitude * Math.PI) / 180;
@@ -17,7 +17,7 @@ export const tilePosition = (
     y:
       ((1 -
         Math.log(
-          Math.tan(latitudeInRadians) + 1 / Math.cos(latitudeInRadians)
+          Math.tan(latitudeInRadians) + 1 / Math.cos(latitudeInRadians),
         ) /
           Math.PI) /
         2) *
@@ -37,6 +37,6 @@ export const mapTilesAround = (coordinates: GeoCoordinates, zoom = ZOOM) => {
       url: `https://tile.openstreetmap.org/${zoom}/${column + columnOffset}/${row + rowOffset}.png`,
       left: Math.round((column + columnOffset - x) * TILE_SIZE),
       top: Math.round((row + rowOffset - y) * TILE_SIZE),
-    }))
+    })),
   );
 };
