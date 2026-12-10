@@ -1,12 +1,14 @@
+const PORTFOLIO_URL = "https://bogdanstanescu.com";
+
 export const Footer = () => {
   return (
     <footer className="my-7">
       <p className="text-center text-sm text-gray-500">
-        Crafted with ❤️ by{" "}
+        Built by{" "}
         <a
-          href="https://www.linkedin.com/in/bogdanstanescu/"
+          href={PORTFOLIO_URL}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener"
           className="font-semibold text-gray-700 underline"
         >
           Bogdan Stanescu
