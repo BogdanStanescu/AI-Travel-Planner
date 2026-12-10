@@ -10,6 +10,8 @@ Hotels and a day-by-day plan for any trip, written by Gemini and saved at its ow
 
 [Live demo](https://ai-travel-planner-ten-mauve.vercel.app) · [How it works](#how-it-works) · [Key decisions](#key-decisions-and-trade-offs) · [Run it locally](#run-it-locally)
 
+Case study: [bogdanstanescu.com/projects/ai-travel-planner](https://bogdanstanescu.com/projects/ai-travel-planner) · Built by [Bogdan Stanescu](https://bogdanstanescu.com)
+
 </div>
 
 Tell it where you are going, for how many days, on what budget and with whom, and it plans the trip: four hotels and a day-by-day itinerary written by Gemini, with a photo or a pinned map for every stop. Each trip is saved to Firestore and opens on its own URL. It is a React and TypeScript single-page app with one Vercel serverless function, and it runs on free tiers only.
