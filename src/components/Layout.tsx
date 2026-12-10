@@ -1,4 +1,5 @@
 import { Outlet } from "react-router-dom";
+import { Footer } from "./custom/Footer";
 import { Header } from "./custom/Header";
 
 export const Layout = () => {
@@ -6,6 +7,7 @@ export const Layout = () => {
     <>
       <Header />
       <Outlet />
+      <Footer />
     </>
   );
 };

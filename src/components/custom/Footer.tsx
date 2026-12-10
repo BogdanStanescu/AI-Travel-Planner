@@ -1,6 +1,6 @@
 export const Footer = () => {
   return (
-    <div className="my-7">
+    <footer className="my-7">
       <p className="text-center text-sm text-gray-500">
         Crafted with ❤️ by{" "}
         <a
@@ -12,6 +12,6 @@ export const Footer = () => {
           Bogdan Stanescu
         </a>
       </p>
-    </div>
+    </footer>
   );
 };
