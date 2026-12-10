@@ -4,7 +4,11 @@ export const Footer = () => {
   return (
     <footer className="my-7">
       <p className="text-center text-sm text-gray-500">
-        Built by{" "}
+        Crafted with{" "}
+        <span role="img" aria-label="love">
+          ❤️
+        </span>{" "}
+        by{" "}
         <a
           href={PORTFOLIO_URL}
           target="_blank"
